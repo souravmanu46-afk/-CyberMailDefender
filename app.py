@@ -1,3 +1,6 @@
+from dotenv import load_dotenv
+load_dotenv()
+
 from flask import Flask, render_template, request, send_file, redirect, url_for
 from database import db
 from modules.parser import parse_email
@@ -11,7 +14,6 @@ from modules.sigma_generator import generate_sigma_rule
 from modules.sigma_export import export_sigma_rule
 from models.email_analysis import EmailAnalysis
 from models.case_activity import CaseActivity
-
 app = Flask(__name__)
 app.secret_key = "change-this-to-a-random-secret-key"
 
