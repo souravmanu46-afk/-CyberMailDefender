@@ -1,4 +1,6 @@
 from dotenv import load_dotenv
+import os
+
 load_dotenv()
 
 from flask import Flask, render_template, request, send_file, redirect, url_for
@@ -14,14 +16,14 @@ from modules.sigma_generator import generate_sigma_rule
 from modules.sigma_export import export_sigma_rule
 from models.email_analysis import EmailAnalysis
 from models.case_activity import CaseActivity
+
 app = Flask(__name__)
-app.secret_key = "change-this-to-a-random-secret-key"
+app.secret_key = os.getenv("FLASK_SECRET_KEY", "dev-only-secret-key")
 
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///phishshield.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db.init_app(app)
-
 
 @app.route("/")
 def dashboard():
