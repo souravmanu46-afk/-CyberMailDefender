@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}IOC Correlation Engine{% endblock %}
+
+{% block content %}
+
+<div class="page-title">
+    <h1>🔗 IOC Correlation Engine</h1>
+    <p>{{ analysis.case_id }} — compare this investigation against previous phishing cases.</p>
+</div>
+
+<div class="row g-4 mb-4">
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-blue">
+                <i class="bi bi-diagram-3"></i>
+            </div>
+            <div class="stat-text">
+                <h5>Matches</h5>
+                <h2>{{ correlations|length }}</h2>
+                <p>Related cases</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-orange">
+                <i class="bi bi-link-45deg"></i>
+            </div>
+            <div class="stat-text">
+                <h5>URLs</h5>
+                <h2>{{ email.urls|length }}</h2>
+                <p>Current case</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-red">
+                <i class="bi bi-globe2"></i>
+            </div>
+            <div class="stat-text">
+                <h5>Domains</h5>
+                <h2>{{ email.domains|length }}</h2>
+                <p>Current case</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-green">
+                <i class="bi bi-geo-alt"></i>
+            </div>
+            <div class="stat-text">
+                <h5>IPs</h5>
+                <h2>{{ email.ips|length }}</h2>
+                <p>Current case</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="card table-card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h4 class="fw-bold">{{ analysis.subject }}</h4>
+            <p class="text-muted mb-0">{{ analysis.sender }}</p>
+        </div>
+
+        <a href="{{ url_for('view_analysis', analysis_id=analysis.id) }}"
+           class="btn btn-light border">
+            ⬅ Back to Case
+        </a>
+    </div>
+</div>
+
+<div class="card table-card p-4 mb-4">
+    <h4 class="fw-bold">🧬 Current Case Indicators</h4>
+
+    <table class="table table-hover align-middle mt-3">
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Indicators</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <td>Sender</td>
+                <td>{{ analysis.sender }}</td>
+            </tr>
+
+            <tr>
+                <td>From Domain</td>
+                <td>{{ email.from_domain }}</td>
+            </tr>
+
+            <tr>
+                <td>Reply-To</td>
+                <td>{{ email.reply_to }}</td>
+            </tr>
+
+            <tr>
+                <td>Return-Path</td>
+                <td>{{ email.return_path }}</td>
+            </tr>
+
+            <tr>
+                <td>URLs</td>
+                <td>
+                    {% for url in email.urls %}
+                        <span class="badge bg-primary me-1">{{ url }}</span>
+                    {% endfor %}
+                </td>
+            </tr>
+
+            <tr>
+                <td>Domains</td>
+                <td>
+                    {% for domain in email.domains %}
+                        <span class="badge bg-info text-dark me-1">{{ domain }}</span>
+                    {% endfor %}
+                </td>
+            </tr>
+
+            <tr>
+                <td>IPs</td>
+                <td>
+                    {% for ip in email.ips %}
+                        <span class="badge bg-danger me-1">{{ ip }}</span>
+                    {% endfor %}
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card table-card p-4">
+
+    <h4 class="fw-bold">🔎 Correlated Cases</h4>
+
+    {% if correlations %}
+
+    <table class="table table-hover align-middle mt-3">
+        <thead>
+            <tr>
+                <th>Case ID</th>
+                <th>Sender</th>
+                <th>Subject</th>
+                <th>Risk</th>
+                <th>Status</th>
+                <th>Matched IOCs</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for correlation in correlations %}
+            <tr>
+                <td>{{ correlation.case.case_id }}</td>
+                <td>{{ correlation.case.sender }}</td>
+                <td>{{ correlation.case.subject }}</td>
+
+                <td>
+                    {% if correlation.case.risk_level == "High" %}
+                        <span class="badge bg-danger">High</span>
+                    {% elif correlation.case.risk_level == "Medium" %}
+                        <span class="badge bg-warning text-dark">Medium</span>
+                    {% else %}
+                        <span class="badge bg-success">Low</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if correlation.case.status == "Open" %}
+                        <span class="badge bg-primary">Open</span>
+                    {% elif correlation.case.status == "Resolved" %}
+                        <span class="badge bg-success">Resolved</span>
+                    {% else %}
+                        <span class="badge bg-secondary">{{ correlation.case.status }}</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% for match in correlation.matches %}
+                        <span class="badge bg-dark me-1">
+                            {{ match.type }}: {{ match.value }}
+                        </span>
+                    {% endfor %}
+                </td>
+
+                <td>
+                    <a href="{{ url_for('view_analysis', analysis_id=correlation.case.id) }}"
+                       class="btn btn-sm btn-dark">
+                        Open Case
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+
+    <div class="alert alert-success mt-3">
+        No related cases found. This appears to be a unique investigation.
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

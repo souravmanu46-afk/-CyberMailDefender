@@ -1,0 +1,23 @@
+From: paypal@example.com
+To: sourav@example.com
+Subject: Verify Your PayPal Account
+Date: Sat, 04 Jul 2026 10:30:00 +0530
+
+Hello Sourav,
+
+We detected unusual activity on your account.
+
+Visit:
+
+https://paypal-security-example.com/login
+
+Backup Link:
+
+https://secure-login-paypal.example/reset
+
+Server:
+
+192.168.10.20
+
+Regards,
+PayPal Security Team

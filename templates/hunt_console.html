@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Threat Hunt Console{% endblock %}
+
+{% block content %}
+
+<div class="page-title">
+    <h1>🔍 Threat Hunting Console</h1>
+    <p>Search across cases, senders, subjects, URLs, domains, IPs, email addresses and attachment hashes.</p>
+</div>
+
+<div class="card table-card p-4 mb-4">
+    <form method="POST">
+        <label class="form-label fw-bold">Search IOC / Keyword</label>
+
+        <div class="d-flex gap-2">
+            <input
+                type="text"
+                name="query"
+                class="form-control"
+                placeholder="Example: paypal, 192.168.10.20, secure-login, sha256..."
+                value="{{ query }}">
+
+            <button class="btn btn-primary" type="submit">
+                Hunt
+            </button>
+        </div>
+    </form>
+</div>
+
+{% if query %}
+
+<div class="card table-card p-4">
+
+    <h4 class="fw-bold">Hunt Results for: "{{ query }}"</h4>
+
+    {% if results %}
+
+    <table class="table table-hover align-middle mt-3">
+        <thead>
+            <tr>
+                <th>Case ID</th>
+                <th>Sender</th>
+                <th>Subject</th>
+                <th>Risk</th>
+                <th>Status</th>
+                <th>Found In</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for result in results %}
+            <tr>
+                <td>{{ result.analysis.case_id }}</td>
+                <td>{{ result.analysis.sender }}</td>
+                <td>{{ result.analysis.subject }}</td>
+
+                <td>
+                    {% if result.analysis.risk_level == "High" %}
+                        <span class="badge bg-danger">High</span>
+                    {% elif result.analysis.risk_level == "Medium" %}
+                        <span class="badge bg-warning text-dark">Medium</span>
+                    {% else %}
+                        <span class="badge bg-success">Low</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if result.analysis.status == "Open" %}
+                        <span class="badge bg-primary">Open</span>
+                    {% elif result.analysis.status == "Resolved" %}
+                        <span class="badge bg-success">Resolved</span>
+                    {% else %}
+                        <span class="badge bg-secondary">{{ result.analysis.status }}</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% for location in result.locations %}
+                        <span class="badge bg-dark me-1">{{ location }}</span>
+                    {% endfor %}
+                </td>
+
+                <td>
+                    <a href="{{ url_for('view_analysis', analysis_id=result.analysis.id) }}"
+                       class="btn btn-sm btn-dark">
+                        Open Case
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+
+    <div class="alert alert-warning mt-3">
+        No matching cases found.
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endif %}
+
+{% endblock %}

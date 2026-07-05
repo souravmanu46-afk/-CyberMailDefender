@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Threat Intelligence Center{% endblock %}
+
+{% block content %}
+
+<div class="page-title">
+    <h1>🌍 Threat Intelligence Center</h1>
+    <p>Analyze threat reputation, VirusTotal results and intelligence across all phishing investigations.</p>
+</div>
+
+<div class="row g-4 mb-4">
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-red">
+                <i class="bi bi-shield-exclamation"></i>
+            </div>
+
+            <div class="stat-text">
+                <h5>Total Cases</h5>
+                <h2>{{ analyses|length }}</h2>
+                <p>Threat investigations</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-blue">
+                <i class="bi bi-globe"></i>
+            </div>
+
+            <div class="stat-text">
+                <h5>Domains</h5>
+                <h2>{{ total_domains }}</h2>
+                <p>Extracted Domains</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-orange">
+                <i class="bi bi-link-45deg"></i>
+            </div>
+
+            <div class="stat-text">
+                <h5>URLs</h5>
+                <h2>{{ total_urls }}</h2>
+                <p>Threat URLs</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-green">
+                <i class="bi bi-check-circle"></i>
+            </div>
+
+            <div class="stat-text">
+                <h5>Safe Cases</h5>
+                <h2>{{ safe_cases }}</h2>
+                <p>Low-risk investigations</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="card table-card p-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="fw-bold">Threat Intelligence Repository</h4>
+            <p class="text-muted mb-0">Select a case to view VirusTotal intelligence.</p>
+        </div>
+
+        <span class="badge bg-danger">
+            High Risk Cases: {{ high_risk_cases }}
+        </span>
+    </div>
+
+    <input
+        class="form-control mb-3"
+        id="threatSearch"
+        placeholder="Search case ID, sender, subject...">
+
+    <table class="table table-hover align-middle" id="threatTable">
+
+        <thead>
+            <tr>
+                <th>Case</th>
+                <th>Sender</th>
+                <th>Subject</th>
+                <th>Risk</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+        {% for analysis in analyses %}
+
+        <tr>
+            <td>{{ analysis.case_id }}</td>
+            <td>{{ analysis.sender }}</td>
+            <td>{{ analysis.subject }}</td>
+
+            <td>
+                {% if analysis.risk_level=="High" %}
+                    <span class="badge bg-danger">High</span>
+                {% elif analysis.risk_level=="Medium" %}
+                    <span class="badge bg-warning text-dark">Medium</span>
+                {% else %}
+                    <span class="badge bg-success">Low</span>
+                {% endif %}
+            </td>
+
+            <td>
+                {% if analysis.status=="Open" %}
+                    <span class="badge bg-primary">Open</span>
+                {% elif analysis.status=="Resolved" %}
+                    <span class="badge bg-success">Resolved</span>
+                {% else %}
+                    <span class="badge bg-secondary">{{ analysis.status }}</span>
+                {% endif %}
+            </td>
+
+            <td>
+                <a href="{{ url_for('threat_intel', analysis_id=analysis.id) }}"
+                   class="btn btn-primary btn-sm">
+                    Open Intelligence
+                </a>
+            </td>
+        </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+document.getElementById("threatSearch").addEventListener("keyup", function(){
+
+    let value = this.value.toLowerCase();
+
+    let rows = document.querySelectorAll("#threatTable tbody tr");
+
+    rows.forEach(function(row){
+        row.style.display = row.innerText.toLowerCase().includes(value) ? "" : "none";
+    });
+
+});
+</script>
+
+{% endblock %}

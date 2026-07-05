@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Enterprise IOC Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="page-title">
+    <h1>🎯 Enterprise IOC Dashboard</h1>
+    <p>Centralized IOC repository across all phishing investigations.</p>
+</div>
+
+<div class="row g-4 mb-4">
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-blue">
+                <i class="bi bi-link-45deg"></i>
+            </div>
+            <div class="stat-text">
+                <h5>Total Cases</h5>
+                <h2>{{ analyses|length }}</h2>
+                <p>Investigations loaded</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-red">
+                <i class="bi bi-exclamation-octagon"></i>
+            </div>
+            <div class="stat-text">
+                <h5>High Risk</h5>
+                <h2>
+                    {{ analyses | selectattr("risk_level", "equalto", "High") | list | length }}
+                </h2>
+                <p>Critical IOCs</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-orange">
+                <i class="bi bi-bullseye"></i>
+            </div>
+            <div class="stat-text">
+                <h5>Open Cases</h5>
+                <h2>
+                    {{ analyses | selectattr("status", "equalto", "Open") | list | length }}
+                </h2>
+                <p>Need review</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-green">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div class="stat-text">
+                <h5>Resolved</h5>
+                <h2>
+                    {{ analyses | selectattr("status", "equalto", "Resolved") | list | length }}
+                </h2>
+                <p>Closed investigations</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="card table-card p-4 mb-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="fw-bold">IOC Repository</h4>
+            <p class="text-muted mb-0">Select a case to view extracted URLs, domains, IPs and hashes.</p>
+        </div>
+
+        <a href="{{ url_for('history') }}" class="btn btn-primary">
+            View All Cases
+        </a>
+    </div>
+
+    <input
+        type="text"
+        id="iocSearch"
+        class="form-control mb-3"
+        placeholder="Search case ID, sender, subject, analyst, severity...">
+
+    <table class="table table-hover align-middle" id="iocTable">
+        <thead>
+            <tr>
+                <th>Case ID</th>
+                <th>Sender</th>
+                <th>Subject</th>
+                <th>Severity</th>
+                <th>Status</th>
+                <th>Score</th>
+                <th>Analyst</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for analysis in analyses %}
+            <tr>
+                <td>{{ analysis.case_id }}</td>
+                <td>{{ analysis.sender }}</td>
+                <td>{{ analysis.subject }}</td>
+
+                <td>
+                    {% if analysis.risk_level == "High" %}
+                        <span class="badge bg-danger">High</span>
+                    {% elif analysis.risk_level == "Medium" %}
+                        <span class="badge bg-warning text-dark">Medium</span>
+                    {% else %}
+                        <span class="badge bg-success">Low</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if analysis.status == "Open" %}
+                        <span class="badge bg-primary">Open</span>
+                    {% elif analysis.status == "Resolved" %}
+                        <span class="badge bg-success">Resolved</span>
+                    {% else %}
+                        <span class="badge bg-secondary">{{ analysis.status }}</span>
+                    {% endif %}
+                </td>
+
+                <td>{{ analysis.risk_score }}/100</td>
+                <td>{{ analysis.analyst }}</td>
+
+                <td>
+                    <a href="{{ url_for('view_iocs', analysis_id=analysis.id) }}"
+                       class="btn btn-sm btn-dark">
+                        View IOCs
+                    </a>
+
+                    <a href="{{ url_for('export_iocs', analysis_id=analysis.id) }}"
+                       class="btn btn-sm btn-success">
+                        Export
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+document.getElementById("iocSearch").addEventListener("keyup", function () {
+    let value = this.value.toLowerCase();
+    let rows = document.querySelectorAll("#iocTable tbody tr");
+
+    rows.forEach(function (row) {
+        let text = row.innerText.toLowerCase();
+
+        if (text.includes(value)) {
+            row.style.display = "";
+        } else {
+            row.style.display = "none";
+        }
+    });
+});
+</script>
+
+{% endblock %}

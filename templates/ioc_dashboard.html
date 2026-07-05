@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}Case IOC Viewer{% endblock %}
+
+{% block content %}
+
+<div class="page-title">
+    <h1>🎯 Case IOC Viewer</h1>
+    <p>{{ analysis.case_id }} — extracted indicators from this phishing investigation.</p>
+</div>
+
+<div class="row g-4 mb-4">
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-blue">
+                <i class="bi bi-link-45deg"></i>
+            </div>
+            <div class="stat-text">
+                <h5>URLs</h5>
+                <h2>{{ email.urls|length }}</h2>
+                <p>Extracted links</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-orange">
+                <i class="bi bi-globe2"></i>
+            </div>
+            <div class="stat-text">
+                <h5>Domains</h5>
+                <h2>{{ email.domains|length }}</h2>
+                <p>Extracted domains</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-red">
+                <i class="bi bi-geo-alt"></i>
+            </div>
+            <div class="stat-text">
+                <h5>IPs</h5>
+                <h2>{{ email.ips|length }}</h2>
+                <p>IP indicators</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-green">
+                <i class="bi bi-paperclip"></i>
+            </div>
+            <div class="stat-text">
+                <h5>Files</h5>
+                <h2>{{ email.attachments|length }}</h2>
+                <p>Attachments</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="card table-card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h4 class="fw-bold">{{ analysis.subject }}</h4>
+            <p class="text-muted mb-0">{{ analysis.sender }}</p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('export_iocs', analysis_id=analysis.id) }}" class="btn btn-success">
+                📥 Export IOC CSV
+            </a>
+
+            <a href="{{ url_for('ioc_dashboard') }}" class="btn btn-light border">
+                ⬅ Back to IOC Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <div class="col-md-6">
+        <div class="card table-card p-4">
+            <h4 class="fw-bold">🔗 Extracted URLs</h4>
+
+            {% if email.urls %}
+                <ul class="list-group mt-3">
+                    {% for url in email.urls %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span style="word-break: break-all;">{{ url }}</span>
+                        <span class="badge bg-primary">URL</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted mt-3">No URLs found.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card table-card p-4">
+            <h4 class="fw-bold">🌐 Domains</h4>
+
+            {% if email.domains %}
+                <ul class="list-group mt-3">
+                    {% for domain in email.domains %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ domain }}
+                        <span class="badge bg-info text-dark">Domain</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted mt-3">No domains found.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card table-card p-4">
+            <h4 class="fw-bold">📍 IP Addresses</h4>
+
+            {% if email.ips %}
+                <ul class="list-group mt-3">
+                    {% for ip in email.ips %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ ip }}
+                        <span class="badge bg-danger">IP</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted mt-3">No IP addresses found.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card table-card p-4">
+            <h4 class="fw-bold">📧 Email Indicators</h4>
+
+            <table class="table table-hover mt-3">
+                <tr><th>From</th><td>{{ email.from }}</td></tr>
+                <tr><th>To</th><td>{{ email.to }}</td></tr>
+                <tr><th>Reply-To</th><td>{{ email.reply_to }}</td></tr>
+                <tr><th>Return-Path</th><td>{{ email.return_path }}</td></tr>
+                <tr><th>Message-ID</th><td>{{ email.message_id }}</td></tr>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<div class="card table-card p-4 mt-4">
+    <h4 class="fw-bold">📎 Attachment Hashes</h4>
+
+    {% if email.attachments %}
+        <table class="table table-hover align-middle mt-3">
+            <thead>
+                <tr>
+                    <th>Filename</th>
+                    <th>Type</th>
+                    <th>MD5</th>
+                    <th>SHA1</th>
+                    <th>SHA256</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for attachment in email.attachments %}
+                <tr>
+                    <td>{{ attachment.filename }}</td>
+                    <td>{{ attachment.content_type }}</td>
+                    <td style="word-break: break-all;">{{ attachment.md5 }}</td>
+                    <td style="word-break: break-all;">{{ attachment.sha1 }}</td>
+                    <td style="word-break: break-all;">{{ attachment.sha256 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="text-muted mt-3">No attachment hashes found.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

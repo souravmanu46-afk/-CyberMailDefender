@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Reports Center{% endblock %}
+
+{% block content %}
+
+<div class="page-title">
+    <h1>📄 Reports Center</h1>
+    <p>Download investigation reports and exported artifacts.</p>
+</div>
+
+<div class="card table-card p-4">
+
+    <table class="table table-hover align-middle">
+
+        <thead>
+
+            <tr>
+                <th>Case ID</th>
+                <th>Subject</th>
+                <th>Risk</th>
+                <th>Status</th>
+                <th>Analyst</th>
+                <th>Actions</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+        {% for analysis in analyses %}
+
+        <tr>
+
+            <td>{{ analysis.case_id }}</td>
+
+            <td>{{ analysis.subject }}</td>
+
+            <td>
+
+                {% if analysis.risk_level=="High" %}
+                    <span class="badge bg-danger">High</span>
+
+                {% elif analysis.risk_level=="Medium" %}
+                    <span class="badge bg-warning text-dark">Medium</span>
+
+                {% else %}
+                    <span class="badge bg-success">Low</span>
+
+                {% endif %}
+
+            </td>
+
+            <td>
+
+                {% if analysis.status=="Open" %}
+                    <span class="badge bg-primary">Open</span>
+
+                {% elif analysis.status=="Resolved" %}
+                    <span class="badge bg-success">Resolved</span>
+
+                {% else %}
+                    <span class="badge bg-secondary">
+                        {{ analysis.status }}
+                    </span>
+
+                {% endif %}
+
+            </td>
+
+            <td>{{ analysis.analyst }}</td>
+
+            <td>
+
+                <a class="btn btn-sm btn-primary"
+                   href="{{ url_for('download_report', analysis_id=analysis.id) }}">
+                    PDF
+                </a>
+
+                <a class="btn btn-sm btn-success"
+                   href="{{ url_for('export_iocs', analysis_id=analysis.id) }}">
+                    IOC
+                </a>
+
+                <a class="btn btn-sm btn-dark"
+                   href="{{ url_for('export_sigma', analysis_id=analysis.id) }}">
+                    Sigma
+                </a>
+
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

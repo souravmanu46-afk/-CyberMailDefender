@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}SOC Case Dashboard{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-4">📂 SOC Case Dashboard</h2>
+
+<div class="card table-card">
+    <div class="card-body">
+
+        <table class="table table-dark table-hover">
+            <thead>
+                <tr>
+                    <th>Case ID</th>
+                    <th>Sender</th>
+                    <th>Subject</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Analyst</th>
+                    <th>Score</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for analysis in analyses %}
+                <tr onclick="window.location='{{ url_for('view_analysis', analysis_id=analysis.id) }}'"
+                    style="cursor:pointer;">
+                    <td>{{ analysis.case_id }}</td>
+                    <td>{{ analysis.sender }}</td>
+                    <td>{{ analysis.subject }}</td>
+
+                    <td>
+                        {% if analysis.severity == "High" %}
+                            <span class="badge bg-danger">High</span>
+                        {% elif analysis.severity == "Medium" %}
+                            <span class="badge bg-warning text-dark">Medium</span>
+                        {% else %}
+                            <span class="badge bg-success">Low</span>
+                        {% endif %}
+                    </td>
+
+                    <td><span class="badge bg-primary">{{ analysis.status }}</span></td>
+                    <td>{{ analysis.analyst }}</td>
+                    <td>{{ analysis.risk_score }}/100</td>
+                    <td>{{ analysis.created_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+</div>
+
+{% endblock %}

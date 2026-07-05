@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+
+{% block title %}Threat Intelligence{% endblock %}
+
+{% block content %}
+
+<div class="page-title">
+    <h1>🌐 Threat Intelligence Center</h1>
+    <p>{{ analysis.case_id }} — IOC reputation and intelligence analysis.</p>
+</div>
+
+<div class="row g-4 mb-4">
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-red">
+                <i class="bi bi-shield-fill-x"></i>
+            </div>
+            <div class="stat-text">
+                <h5>Overall Risk</h5>
+                <h2>High</h2>
+                <p>Threat Verdict</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-blue">
+                <i class="bi bi-globe2"></i>
+            </div>
+            <div class="stat-text">
+                <h5>Domains</h5>
+                <h2>{{ email.domains|length }}</h2>
+                <p>Detected</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-orange">
+                <i class="bi bi-link-45deg"></i>
+            </div>
+            <div class="stat-text">
+                <h5>URLs</h5>
+                <h2>{{ email.urls|length }}</h2>
+                <p>Detected</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-green">
+                <i class="bi bi-router"></i>
+            </div>
+            <div class="stat-text">
+                <h5>IPs</h5>
+                <h2>{{ email.ips|length }}</h2>
+                <p>Indicators</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="card table-card p-4 mb-4">
+
+    <div class="d-flex justify-content-between">
+
+        <div>
+            <h4 class="fw-bold">{{ analysis.subject }}</h4>
+            <p class="text-muted">{{ analysis.sender }}</p>
+        </div>
+
+        <a href="{{ url_for('view_analysis', analysis_id=analysis.id) }}"
+           class="btn btn-light border">
+
+            ⬅ Back to Case
+
+        </a>
+
+    </div>
+
+</div>
+
+<div class="card table-card p-4 mb-4">
+
+<h4 class="fw-bold">🔗 URL Reputation</h4>
+
+<table class="table mt-3">
+
+<thead>
+
+<tr>
+<th>URL</th>
+<th>Risk</th>
+<th>Status</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for url in email.urls %}
+
+<tr>
+
+<td>{{ url }}</td>
+
+<td>
+<span class="badge bg-danger">
+High
+</span>
+</td>
+
+<td>
+Malicious
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+<div class="card table-card p-4 mb-4">
+
+<h4 class="fw-bold">
+🌍 Domain Intelligence
+</h4>
+
+<table class="table">
+
+<thead>
+
+<tr>
+
+<th>Domain</th>
+
+<th>Age</th>
+
+<th>Risk</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for domain in email.domains %}
+
+<tr>
+
+<td>{{ domain }}</td>
+
+<td>Unknown</td>
+
+<td>
+
+<span class="badge bg-warning">
+
+Suspicious
+
+</span>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+<div class="card table-card p-4 mb-4">
+
+<h4 class="fw-bold">
+
+📍 IP Reputation
+
+</h4>
+
+<table class="table">
+
+<thead>
+
+<tr>
+
+<th>IP</th>
+
+<th>Abuse Score</th>
+
+<th>Status</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for ip in email.ips %}
+
+<tr>
+
+<td>{{ ip }}</td>
+
+<td>95%</td>
+
+<td>
+
+<span class="badge bg-danger">
+
+Malicious
+
+</span>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+<div class="card table-card p-4">
+
+<h4 class="fw-bold">
+
+📦 Export Intelligence
+
+</h4>
+
+<div class="d-flex flex-wrap gap-2 mt-3">
+
+<button class="btn btn-dark">
+STIX
+</button>
+
+<button class="btn btn-primary">
+JSON
+</button>
+
+<button class="btn btn-success">
+CSV
+</button>
+
+<button class="btn btn-warning">
+Firewall Rules
+</button>
+
+<button class="btn btn-danger">
+MISP
+</button>
+
+</div>
+
+</div>
+
+{% endblock %}
+

@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}SOC Case Details{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2>📂 SOC Case Details</h2>
+            <h5 class="text-muted">{{ analysis.case_id }}</h5>
+        </div>
+
+        <div>
+            <a href="{{ url_for('edit_case', analysis_id=analysis.id) }}"
+               class="btn btn-warning">
+                ✏️ Edit Case
+            </a>
+
+            <a href="{{ url_for('history') }}"
+               class="btn btn-secondary">
+                ⬅ Back
+            </a>
+        </div>
+
+    </div>
+
+    <div class="card shadow-lg">
+
+        <div class="card-header bg-dark text-white">
+            <h4>{{ analysis.subject }}</h4>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-6">
+                    <table class="table table-striped">
+                        <tr><th width="180">Case ID</th><td>{{ analysis.case_id }}</td></tr>
+                        <tr><th>Sender</th><td>{{ analysis.sender }}</td></tr>
+                        <tr><th>Recipient</th><td>{{ analysis.recipient }}</td></tr>
+                        <tr><th>Subject</th><td>{{ analysis.subject }}</td></tr>
+                        <tr><th>Filename</th><td>{{ analysis.filename }}</td></tr>
+
+                        <tr>
+                            <th>Risk Score</th>
+                            <td>
+                                {% if analysis.risk_score >= 70 %}
+                                    <span class="badge bg-danger">{{ analysis.risk_score }}/100</span>
+                                {% elif analysis.risk_score >= 40 %}
+                                    <span class="badge bg-warning text-dark">{{ analysis.risk_score }}/100</span>
+                                {% else %}
+                                    <span class="badge bg-success">{{ analysis.risk_score }}/100</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="col-md-6">
+                    <table class="table table-striped">
+
+                        <tr>
+                            <th width="180">Severity</th>
+                            <td>
+                                {% if analysis.severity == "Critical" %}
+                                    <span class="badge bg-dark">Critical</span>
+                                {% elif analysis.severity == "High" %}
+                                    <span class="badge bg-danger">High</span>
+                                {% elif analysis.severity == "Medium" %}
+                                    <span class="badge bg-warning text-dark">Medium</span>
+                                {% else %}
+                                    <span class="badge bg-success">Low</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th>Status</th>
+                            <td>
+                                {% if analysis.status == "Open" %}
+                                    <span class="badge bg-primary">Open</span>
+                                {% elif analysis.status == "Investigating" %}
+                                    <span class="badge bg-warning text-dark">Investigating</span>
+                                {% elif analysis.status == "Escalated" %}
+                                    <span class="badge bg-danger">Escalated</span>
+                                {% elif analysis.status == "Resolved" %}
+                                    <span class="badge bg-success">Resolved</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Closed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        <tr><th>Assigned Analyst</th><td>{{ analysis.analyst }}</td></tr>
+                        <tr><th>Resolution</th><td>{{ analysis.resolution }}</td></tr>
+                        <tr><th>Created</th><td>{{ analysis.created_at }}</td></tr>
+                        <tr><th>Updated</th><td>{{ analysis.updated_at }}</td></tr>
+
+                    </table>
+                </div>
+
+            </div>
+
+            <hr>
+
+            <h4>📝 Investigation Notes</h4>
+
+            <div class="alert alert-secondary">
+                {% if analysis.notes %}
+                    {{ analysis.notes }}
+                {% else %}
+                    No investigation notes available.
+                {% endif %}
+            </div>
+
+            <hr>
+
+            <h4>🕒 Case Activity Timeline</h4>
+
+            {% if activities %}
+            <ul class="list-group mb-4">
+                {% for activity in activities %}
+                <li class="list-group-item">
+                    <strong>{{ activity.action }}</strong>
+                    <br>
+                    <small class="text-muted">{{ activity.created_at }}</small>
+                    <p class="mb-0">{{ activity.details }}</p>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p>No activity recorded yet.</p>
+            {% endif %}
+
+            <hr>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <a href="{{ url_for('view_iocs', analysis_id=analysis.id) }}"
+                   class="btn btn-dark">
+                    🎯 View IOC Dashboard
+                </a>
+
+                <a href="{{ url_for('threat_intel', analysis_id=analysis.id) }}"
+                   class="btn btn-danger">
+                    🧠 Threat Intel
+                </a>
+
+                <a href="{{ url_for('header_analysis', analysis_id=analysis.id) }}"
+                   class="btn btn-secondary">
+                    🧾 Header Analysis
+                </a>
+
+                <a href="{{ url_for('download_report', analysis_id=analysis.id) }}"
+                   class="btn btn-primary">
+                    📄 Download PDF
+                </a>
+
+                <a href="{{ url_for('export_iocs', analysis_id=analysis.id) }}"
+                   class="btn btn-success">
+                    📥 Export IOCs
+                </a>
+
+                <a href="{{ url_for('export_sigma', analysis_id=analysis.id) }}"
+                   class="btn btn-info text-white">
+                    🛡 Download Sigma Rule
+                </a>
+
+                <a href="{{ url_for('edit_case', analysis_id=analysis.id) }}"
+                   class="btn btn-warning">
+                    ✏️ Edit Case
+                </a>
+                
+                <a href="{{ url_for('ai_summary', analysis_id=analysis.id) }}"
+                   class="btn btn-primary">
+                    🤖 AI Summary
+                </a>
+                
+                <a href="{{ url_for('detection_rules', analysis_id=analysis.id) }}"
+                   class="btn btn-dark">
+                    🧬 Detection Rules
+                </a>
+                
+                <a href="{{ url_for('ioc_graph', analysis_id=analysis.id) }}"
+                   class="btn btn-dark">
+          🕸 IOC Graph
+                </a>
+                
+                <a href="{{ url_for('ioc_correlation', analysis_id=analysis.id) }}"
+                   class="btn btn-primary">
+                    🔗 IOC Correlation
+                </a>
+                
+                <a href="{{ url_for('threat_intelligence_case', analysis_id=analysis.id) }}" 
+                   class="btn btn-dark">
+                    🌐 Threat Intelligence+
+                </a>
+                
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

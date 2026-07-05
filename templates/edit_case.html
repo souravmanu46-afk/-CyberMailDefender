@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Case{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <h2 class="mb-4">✏️ Edit SOC Case</h2>
+
+    <div class="card shadow-lg">
+
+        <div class="card-header bg-dark text-white">
+            <h4>{{ analysis.case_id }}</h4>
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST">
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Severity</label>
+                        <select name="severity" class="form-select">
+                            <option value="Low" {% if analysis.severity=="Low" %}selected{% endif %}>Low</option>
+                            <option value="Medium" {% if analysis.severity=="Medium" %}selected{% endif %}>Medium</option>
+                            <option value="High" {% if analysis.severity=="High" %}selected{% endif %}>High</option>
+                            <option value="Critical" {% if analysis.severity=="Critical" %}selected{% endif %}>Critical</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-select">
+                            <option value="Open" {% if analysis.status=="Open" %}selected{% endif %}>Open</option>
+                            <option value="Investigating" {% if analysis.status=="Investigating" %}selected{% endif %}>Investigating</option>
+                            <option value="Escalated" {% if analysis.status=="Escalated" %}selected{% endif %}>Escalated</option>
+                            <option value="Resolved" {% if analysis.status=="Resolved" %}selected{% endif %}>Resolved</option>
+                            <option value="Closed" {% if analysis.status=="Closed" %}selected{% endif %}>Closed</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Assigned Analyst</label>
+                        <input type="text" name="analyst" class="form-control" value="{{ analysis.analyst }}">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Resolution</label>
+                        <select name="resolution" class="form-select">
+                            <option value="Pending" {% if analysis.resolution=="Pending" %}selected{% endif %}>Pending</option>
+                            <option value="True Positive" {% if analysis.resolution=="True Positive" %}selected{% endif %}>True Positive</option>
+                            <option value="False Positive" {% if analysis.resolution=="False Positive" %}selected{% endif %}>False Positive</option>
+                            <option value="Blocked" {% if analysis.resolution=="Blocked" %}selected{% endif %}>Blocked</option>
+                            <option value="User Notified" {% if analysis.resolution=="User Notified" %}selected{% endif %}>User Notified</option>
+                            <option value="Escalated to IR Team" {% if analysis.resolution=="Escalated to IR Team" %}selected{% endif %}>Escalated to IR Team</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Investigation Notes</label>
+                    <textarea name="notes" rows="10" class="form-control">{{ analysis.notes }}</textarea>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success">
+                        💾 Save Case
+                    </button>
+
+                    <a href="{{ url_for('view_analysis', analysis_id=analysis.id) }}" class="btn btn-secondary">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

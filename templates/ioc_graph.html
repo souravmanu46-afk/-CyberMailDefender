@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}IOC Relationship Graph{% endblock %}
+
+{% block content %}
+
+<div class="page-title">
+    <h1>🕸 IOC Relationship Graph</h1>
+    <p>{{ analysis.case_id }} — visual relationship map of sender, URLs, domains, IPs and email indicators.</p>
+</div>
+
+<div class="card table-card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h4 class="fw-bold">{{ analysis.subject }}</h4>
+            <p class="text-muted mb-0">{{ analysis.sender }}</p>
+        </div>
+
+        <a href="{{ url_for('view_analysis', analysis_id=analysis.id) }}"
+           class="btn btn-light border">
+            ⬅ Back to Case
+        </a>
+    </div>
+</div>
+
+<div class="card table-card p-4">
+    <h4 class="fw-bold">IOC Relationship Map</h4>
+
+    <div id="iocGraph"
+         style="height: 650px; border: 1px solid #e2e8f0; border-radius: 18px; background: #f8fbff;">
+    </div>
+</div>
+
+<script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+
+<script>
+const nodes = new vis.DataSet([
+    { id: 1, label: "{{ analysis.case_id }}", group: "case", shape: "dot", size: 35 },
+
+    { id: 2, label: "Sender\n{{ email.from }}", group: "sender", shape: "box" },
+    { id: 3, label: "From Domain\n{{ email.from_domain }}", group: "domain", shape: "box" },
+    { id: 4, label: "Reply-To\n{{ email.reply_to }}", group: "email", shape: "box" },
+    { id: 5, label: "Return-Path\n{{ email.return_path }}", group: "email", shape: "box" },
+
+    {% for domain in email.domains %}
+    { id: {{ 100 + loop.index }}, label: "Domain\n{{ domain }}", group: "domain", shape: "box" },
+    {% endfor %}
+
+    {% for url in email.urls %}
+    { id: {{ 200 + loop.index }}, label: "URL\n{{ url }}", group: "url", shape: "box" },
+    {% endfor %}
+
+    {% for ip in email.ips %}
+    { id: {{ 300 + loop.index }}, label: "IP\n{{ ip }}", group: "ip", shape: "box" },
+    {% endfor %}
+
+    {% for attachment in email.attachments %}
+    { id: {{ 400 + loop.index }}, label: "File\n{{ attachment.filename }}", group: "file", shape: "box" },
+    {% endfor %}
+]);
+
+const edges = new vis.DataSet([
+    { from: 1, to: 2, label: "sent by" },
+    { from: 2, to: 3, label: "uses domain" },
+    { from: 2, to: 4, label: "reply-to" },
+    { from: 2, to: 5, label: "return-path" },
+
+    {% for domain in email.domains %}
+    { from: 1, to: {{ 100 + loop.index }}, label: "domain" },
+    {% endfor %}
+
+    {% for url in email.urls %}
+    { from: 1, to: {{ 200 + loop.index }}, label: "url" },
+    {% endfor %}
+
+    {% for ip in email.ips %}
+    { from: 1, to: {{ 300 + loop.index }}, label: "ip" },
+    {% endfor %}
+
+    {% for attachment in email.attachments %}
+    { from: 1, to: {{ 400 + loop.index }}, label: "attachment" },
+    {% endfor %}
+]);
+
+const container = document.getElementById("iocGraph");
+
+const data = {
+    nodes: nodes,
+    edges: edges
+};
+
+const options = {
+    groups: {
+        case: { color: "#2563eb", font: { color: "#ffffff" } },
+        sender: { color: "#fde68a" },
+        domain: { color: "#bfdbfe" },
+        url: { color: "#fecaca" },
+        ip: { color: "#fed7aa" },
+        email: { color: "#ddd6fe" },
+        file: { color: "#bbf7d0" }
+    },
+    nodes: {
+        borderWidth: 2,
+        shadow: true,
+        font: {
+            size: 14
+        }
+    },
+    edges: {
+        arrows: "to",
+        shadow: true,
+        font: {
+            align: "middle",
+            size: 11
+        }
+    },
+    physics: {
+        stabilization: true,
+        barnesHut: {
+            gravitationalConstant: -6000,
+            springLength: 180,
+            springConstant: 0.04
+        }
+    },
+    interaction: {
+        hover: true,
+        tooltipDelay: 100
+    }
+};
+
+new vis.Network(container, data, options);
+</script>
+
+{% endblock %}

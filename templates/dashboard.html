@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="page-title">
+    <h1>Welcome back, Sourav</h1>
+    <p>Here’s what’s happening with your phishing investigations today.</p>
+</div>
+
+<div class="row g-4">
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-blue">
+                <i class="bi bi-shield-check"></i>
+            </div>
+            <div class="stat-text">
+                <h5>Total Cases</h5>
+                <h2>{{ total_emails }}</h2>
+                <p>All investigations</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-red">
+                <i class="bi bi-exclamation-octagon"></i>
+            </div>
+            <div class="stat-text">
+                <h5>High Severity</h5>
+                <h2>{{ high_risk }}</h2>
+                <p>Critical attention</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-orange">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+            <div class="stat-text">
+                <h5>Medium Risk</h5>
+                <h2>{{ medium_risk }}</h2>
+                <p>Needs review</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-green">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div class="stat-text">
+                <h5>Low Risk</h5>
+                <h2>{{ low_risk }}</h2>
+                <p>Normal priority</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="row g-4 mt-2">
+
+    <div class="col-md-4">
+        <div class="card table-card p-4">
+            <h5 class="fw-bold">Cases by Severity</h5>
+            <canvas id="riskChart"></canvas>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card table-card p-4">
+            <h5 class="fw-bold">Open vs Resolved</h5>
+            <canvas id="statusChart"></canvas>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card table-card p-4">
+            <h5 class="fw-bold">Quick Actions</h5>
+
+            <a href="{{ url_for('upload_email') }}" class="btn btn-primary w-100 mb-3">
+                📤 Upload New Email
+            </a>
+
+            <a href="{{ url_for('history') }}" class="btn btn-light border w-100 mb-3">
+                📜 View Investigation History
+            </a>
+
+            <a href="{{ url_for('threat_hunting') }}" class="btn btn-dark w-100">
+                🛡 Threat Hunting
+            </a>
+        </div>
+    </div>
+
+</div>
+
+<div class="card table-card mt-4">
+    <div class="card-body p-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold">Recent Cases</h5>
+            <a href="{{ url_for('history') }}" class="btn btn-sm btn-light border">
+                View All Cases →
+            </a>
+        </div>
+
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Case ID</th>
+                    <th>Subject</th>
+                    <th>Sender</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Score</th>
+                    <th>Analyst</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for analysis in recent_analyses %}
+                <tr onclick="window.location='{{ url_for('view_analysis', analysis_id=analysis.id) }}'"
+                    style="cursor:pointer;">
+                    <td>{{ analysis.case_id or analysis.id }}</td>
+                    <td>{{ analysis.subject }}</td>
+                    <td>{{ analysis.sender }}</td>
+
+                    <td>
+                        {% if analysis.risk_level == "High" %}
+                            <span class="badge bg-danger">High</span>
+                        {% elif analysis.risk_level == "Medium" %}
+                            <span class="badge bg-warning text-dark">Medium</span>
+                        {% else %}
+                            <span class="badge bg-success">Low</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <span class="badge bg-primary">
+                            {{ analysis.status or "Open" }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="badge bg-success">
+                            {{ analysis.risk_score }}/100
+                        </span>
+                    </td>
+
+                    <td>{{ analysis.analyst or "Sourav" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+const riskCtx = document.getElementById('riskChart');
+
+new Chart(riskCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['High', 'Medium', 'Low'],
+        datasets: [{
+            data: [
+                {{ high_risk }},
+                {{ medium_risk }},
+                {{ low_risk }}
+            ],
+            backgroundColor: [
+                '#ef4444',
+                '#f97316',
+                '#22c55e'
+            ],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        cutout: '65%',
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+const statusCtx = document.getElementById('statusChart');
+
+new Chart(statusCtx, {
+    type: 'bar',
+    data: {
+        labels: ['Open', 'Resolved'],
+        datasets: [{
+            label: 'Cases',
+            data: [
+                {{ total_emails }},
+                0
+            ],
+            backgroundColor: [
+                '#2563eb',
+                '#22c55e'
+            ],
+            borderRadius: 10
+        }]
+    },
+    options: {
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+</script>
+
+{% endblock %}

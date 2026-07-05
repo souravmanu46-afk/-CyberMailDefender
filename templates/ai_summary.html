@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}AI Investigation Summary{% endblock %}
+
+{% block content %}
+
+<div class="page-title">
+    <h1>🤖 AI Investigation Summary</h1>
+    <p>{{ analysis.case_id }} — analyst-ready phishing investigation summary.</p>
+</div>
+
+<div class="row g-4 mb-4">
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-red">
+                <i class="bi bi-exclamation-octagon"></i>
+            </div>
+            <div class="stat-text">
+                <h5>Risk Level</h5>
+                <h2>{{ risk.level }}</h2>
+                <p>Final verdict</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-orange">
+                <i class="bi bi-speedometer2"></i>
+            </div>
+            <div class="stat-text">
+                <h5>Risk Score</h5>
+                <h2>{{ risk.score }}/100</h2>
+                <p>Calculated score</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-blue">
+                <i class="bi bi-link-45deg"></i>
+            </div>
+            <div class="stat-text">
+                <h5>URLs</h5>
+                <h2>{{ email.urls|length }}</h2>
+                <p>Extracted links</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-green">
+                <i class="bi bi-shield-check"></i>
+            </div>
+            <div class="stat-text">
+                <h5>MITRE</h5>
+                <h2>{{ mitre_results|length }}</h2>
+                <p>Mapped techniques</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="card table-card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h4 class="fw-bold">{{ analysis.subject }}</h4>
+            <p class="text-muted mb-0">{{ analysis.sender }}</p>
+        </div>
+
+        <a href="{{ url_for('view_analysis', analysis_id=analysis.id) }}" class="btn btn-light border">
+            ⬅ Back to Case
+        </a>
+    </div>
+</div>
+
+<div class="card table-card p-4 mb-4">
+    <h4 class="fw-bold">🧠 AI Summary</h4>
+
+    <div class="alert alert-light border mt-3" style="line-height: 1.8;">
+
+        {% if summary.verdict %}
+            <h5>Verdict</h5>
+            <p>{{ summary.verdict }}</p>
+        {% endif %}
+
+        {% if summary.findings %}
+            <h5>Key Findings</h5>
+            <ul>
+                {% for finding in summary.findings %}
+                <li>{{ finding }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% if summary.recommendations %}
+            <h5>Recommended Actions</h5>
+            <ul>
+                {% for recommendation in summary.recommendations %}
+                <li>{{ recommendation }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <div class="col-md-6">
+        <div class="card table-card p-4">
+            <h4 class="fw-bold">🔎 Key Findings</h4>
+
+            <ul class="list-group mt-3">
+                {% if email.spf == "FAIL" %}
+                <li class="list-group-item">SPF validation failed.</li>
+                {% endif %}
+
+                {% if email.dkim == "FAIL" %}
+                <li class="list-group-item">DKIM validation failed.</li>
+                {% endif %}
+
+                {% if email.dmarc == "FAIL" %}
+                <li class="list-group-item">DMARC validation failed.</li>
+                {% endif %}
+
+                {% if email.sender_mismatch %}
+                <li class="list-group-item">Sender domain mismatch detected.</li>
+                {% endif %}
+
+                {% if email.reply_to_mismatch %}
+                <li class="list-group-item">Reply-To domain mismatch detected.</li>
+                {% endif %}
+
+                {% if email.urls %}
+                <li class="list-group-item">{{ email.urls|length }} suspicious URL(s) extracted.</li>
+                {% endif %}
+
+                {% if email.ips %}
+                <li class="list-group-item">{{ email.ips|length }} IP indicator(s) found.</li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card table-card p-4">
+            <h4 class="fw-bold">✅ Recommended Actions</h4>
+
+            <ul class="list-group mt-3">
+                <li class="list-group-item">Do not interact with extracted links.</li>
+                <li class="list-group-item">Block suspicious sender and domains.</li>
+                <li class="list-group-item">Add URLs and domains to SIEM watchlist.</li>
+                <li class="list-group-item">Reset user password if credentials were submitted.</li>
+                <li class="list-group-item">Escalate high-risk cases to Incident Response.</li>
+            </ul>
+        </div>
+    </div>
+
+</div>
+
+<div class="card table-card p-4 mt-4">
+    <h4 class="fw-bold">🎯 MITRE ATT&CK Techniques</h4>
+
+    <ul class="list-group mt-3">
+        {% for item in mitre_results %}
+        <li class="list-group-item">
+            {% if item.id %}
+                <strong>{{ item.id }}</strong> — {{ item.name }}
+                <br>
+                <small class="text-muted">{{ item.reason }}</small>
+            {% else %}
+                {{ item }}
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Saved Analysis{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <h2 class="mb-4">📄 Saved Email Investigation</h2>
+
+    <div class="card shadow-lg p-4">
+
+        <table class="table table-striped">
+
+            <tr>
+                <th width="220">Analysis ID</th>
+                <td>{{ analysis.id }}</td>
+            </tr>
+
+            <tr>
+                <th>Filename</th>
+                <td>{{ analysis.filename }}</td>
+            </tr>
+
+            <tr>
+                <th>Sender</th>
+                <td>{{ analysis.sender }}</td>
+            </tr>
+
+            <tr>
+                <th>Recipient</th>
+                <td>{{ analysis.recipient }}</td>
+            </tr>
+
+            <tr>
+                <th>Subject</th>
+                <td>{{ analysis.subject }}</td>
+            </tr>
+
+            <tr>
+                <th>Date</th>
+                <td>{{ analysis.date }}</td>
+            </tr>
+
+            <tr>
+                <th>Risk Level</th>
+                <td>
+
+                    {% if analysis.risk_level == "High" %}
+
+                        <span class="badge bg-danger fs-6">
+                            🔴 High
+                        </span>
+
+                    {% elif analysis.risk_level == "Medium" %}
+
+                        <span class="badge bg-warning text-dark fs-6">
+                            🟡 Medium
+                        </span>
+
+                    {% else %}
+
+                        <span class="badge bg-success fs-6">
+                            🟢 Low
+                        </span>
+
+                    {% endif %}
+
+                </td>
+            </tr>
+
+            <tr>
+                <th>Risk Score</th>
+                <td>{{ analysis.risk_score }}/100</td>
+            </tr>
+
+        </table>
+
+        <hr>
+
+        <div class="d-flex gap-3">
+
+            <a href="{{ url_for('download_report', analysis_id=analysis.id) }}"
+               class="btn btn-primary">
+
+                <i class="bi bi-file-earmark-pdf"></i>
+                Download PDF Report
+
+            </a>
+
+            <a href="{{ url_for('history') }}"
+               class="btn btn-secondary">
+
+                <i class="bi bi-arrow-left"></i>
+                Back to History
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

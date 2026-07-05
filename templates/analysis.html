@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+
+{% block title %}Email Analysis{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <h2 class="mb-4">📧 Email Analysis</h2>
+
+    <div class="card p-4">
+
+        <div class="alert alert-info">
+            <h3>Risk Score: {{ risk.score }}/100</h3>
+            <h4>Risk Level: {{ risk.level }}</h4>
+            <ul>
+                {% for reason in risk.reasons %}
+                <li>{{ reason }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <hr>
+
+        <h3>🤖 Threat Intelligence Summary</h3>
+
+        <div class="alert alert-warning">
+            <h4>Verdict: {{ summary.verdict }}</h4>
+
+            <hr>
+
+            <h5>Key Findings</h5>
+            <ul>
+                {% for finding in summary.findings %}
+                <li>{{ finding }}</li>
+                {% endfor %}
+            </ul>
+
+            <h5>Recommended Actions</h5>
+            <ul>
+                {% for recommendation in summary.recommendations %}
+                <li>{{ recommendation }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <hr>
+
+        <h3>📨 Basic Email Details</h3>
+
+        <table class="table table-striped">
+            <tr><th width="200">From</th><td>{{ email.from }}</td></tr>
+            <tr><th>To</th><td>{{ email.to }}</td></tr>
+            <tr><th>Subject</th><td>{{ email.subject }}</td></tr>
+            <tr><th>Date</th><td>{{ email.date }}</td></tr>
+        </table>
+
+        <hr>
+
+        <h3>🛡 Email Header Analysis</h3>
+
+        <table class="table table-bordered">
+            <tr><th width="220">SPF</th><td><span class="badge bg-secondary">{{ email.spf }}</span></td></tr>
+            <tr><th>DKIM</th><td><span class="badge bg-secondary">{{ email.dkim }}</span></td></tr>
+            <tr><th>DMARC</th><td><span class="badge bg-secondary">{{ email.dmarc }}</span></td></tr>
+            <tr><th>Return-Path</th><td>{{ email.return_path }}</td></tr>
+            <tr><th>Reply-To</th><td>{{ email.reply_to }}</td></tr>
+            <tr><th>Message-ID</th><td>{{ email.message_id }}</td></tr>
+            <tr><th>Authentication Results</th><td>{{ email.authentication_results }}</td></tr>
+            <tr><th>Received Hops</th><td>{{ email.received|length }}</td></tr>
+        </table>
+
+        <hr>
+
+        <h3>📡 Received Mail Chain</h3>
+
+        {% if email.received %}
+        <ol class="list-group list-group-numbered mb-4">
+            {% for hop in email.received %}
+            <li class="list-group-item">{{ hop }}</li>
+            {% endfor %}
+        </ol>
+        {% else %}
+        <p>No Received headers found.</p>
+        {% endif %}
+
+        <hr>
+
+        <h3>🗺️ MITRE ATT&CK Mapping</h3>
+
+        {% if mitre_results %}
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>ATT&CK ID</th>
+                    <th>Technique</th>
+                    <th>Reason</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for technique in mitre_results %}
+                <tr>
+                    <td>{{ technique.id }}</td>
+                    <td>{{ technique.name }}</td>
+                    <td>{{ technique.reason }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No MITRE ATT&CK techniques mapped.</p>
+        {% endif %}
+
+        <hr>
+
+        <h3>📝 Sigma Detection Rule</h3>
+
+        {% if sigma_rule %}
+        <pre class="bg-dark text-light p-3 rounded" style="white-space: pre-wrap;">{{ sigma_rule }}</pre>
+
+        <a href="{{ url_for('export_sigma', analysis_id=analysis_id) }}"
+           class="btn btn-primary mt-3">
+            📝 Download Sigma Rule (.yml)
+        </a>
+        {% else %}
+        <p>No Sigma rule generated.</p>
+        {% endif %}
+
+        <hr>
+
+        <h3>🎯 Indicators of Compromise (IOCs)</h3>
+
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>IOC Type</th>
+                    <th>Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>Email Sender</td><td>{{ email.from }}</td></tr>
+
+                {% for domain in email.domains %}
+                <tr><td>Domain</td><td>{{ domain }}</td></tr>
+                {% endfor %}
+
+                {% for url in email.urls %}
+                <tr><td>URL</td><td>{{ url }}</td></tr>
+                {% endfor %}
+
+                {% for ip in email.ips %}
+                <tr><td>IP Address</td><td>{{ ip }}</td></tr>
+                {% endfor %}
+
+                <tr><td>Message-ID</td><td>{{ email.message_id }}</td></tr>
+            </tbody>
+        </table>
+
+        <div class="mt-3">
+            <a href="{{ url_for('export_iocs', analysis_id=analysis_id) }}"
+               class="btn btn-success">
+                📥 Export IOC CSV
+            </a>
+        </div>
+
+        <hr>
+
+        <h3>🌐 Extracted URLs</h3>
+
+        {% if email.urls %}
+        <ul class="list-group mb-4">
+            {% for url in email.urls %}
+            <li class="list-group-item">{{ url }}</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p>No URLs Found.</p>
+        {% endif %}
+
+        <hr>
+
+        <h3>📍 Extracted IP Addresses</h3>
+
+        {% if email.ips %}
+        <ul class="list-group mb-4">
+            {% for ip in email.ips %}
+            <li class="list-group-item">{{ ip }}</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p>No IP Addresses Found.</p>
+        {% endif %}
+
+        <hr>
+
+        <h3>📎 Attachment Analysis</h3>
+
+        {% if email.attachments %}
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Filename</th>
+                    <th>Type</th>
+                    <th>Size</th>
+                    <th>MD5</th>
+                    <th>SHA1</th>
+                    <th>SHA256</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for attachment in email.attachments %}
+                <tr>
+                    <td>{{ attachment.filename }}</td>
+                    <td>{{ attachment.content_type }}</td>
+                    <td>{{ attachment.size }} bytes</td>
+                    <td style="word-break: break-all;">{{ attachment.md5 }}</td>
+                    <td style="word-break: break-all;">{{ attachment.sha1 }}</td>
+                    <td style="word-break: break-all;">{{ attachment.sha256 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No attachments found.</p>
+        {% endif %}
+
+        <hr>
+
+        <h3>🦠 VirusTotal Analysis</h3>
+
+        {% if vt_results %}
+        <table class="table table-striped table-bordered mt-3">
+            <thead class="table-dark">
+                <tr>
+                    <th>URL</th>
+                    <th>Verdict</th>
+                    <th>Malicious</th>
+                    <th>Suspicious</th>
+                    <th>Harmless</th>
+                    <th>Undetected</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in vt_results %}
+                <tr>
+                    <td style="word-break: break-all;">{{ result.url }}</td>
+
+                    <td>
+                        {% if result.verdict == "Malicious" %}
+                            <span class="badge bg-danger">🔴 Malicious</span>
+                        {% elif result.verdict == "Suspicious" %}
+                            <span class="badge bg-warning text-dark">🟠 Suspicious</span>
+                        {% elif result.verdict == "Safe" %}
+                            <span class="badge bg-success">🟢 Safe</span>
+                        {% elif result.verdict == "Unknown / Not analyzed yet" %}
+                            <span class="badge bg-secondary">⚪ Unknown</span>
+                        {% else %}
+                            <span class="badge bg-dark">⚠ {{ result.verdict }}</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="text-danger fw-bold">{{ result.malicious }}</td>
+                    <td class="text-warning fw-bold">{{ result.suspicious }}</td>
+                    <td class="text-success fw-bold">{{ result.harmless }}</td>
+                    <td>{{ result.undetected }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No VirusTotal results available.</p>
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

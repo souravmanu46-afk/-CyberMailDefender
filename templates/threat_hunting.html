@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Threat Hunting{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <h2 class="mb-4">🛡️ Threat Hunting Dashboard</h2>
+
+    <div class="row g-4">
+
+        <div class="col-md-3">
+            <div class="card table-card p-3 text-center">
+                <h5>📂 Total Cases</h5>
+                <h2>{{ total_cases }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card table-card p-3 text-center">
+                <h5>🔴 High Severity</h5>
+                <h2>{{ high_cases }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card table-card p-3 text-center">
+                <h5>🔵 Open Cases</h5>
+                <h2>{{ open_cases }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card table-card p-3 text-center">
+                <h5>🟢 Resolved Cases</h5>
+                <h2>{{ resolved_cases }}</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <br>
+
+    <div class="card table-card p-4">
+
+        <h4>🚨 Recent High Severity Cases</h4>
+
+        <table class="table table-dark table-hover mt-3">
+            <thead>
+                <tr>
+                    <th>Case ID</th>
+                    <th>Sender</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                    <th>Score</th>
+                    <th>Analyst</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for case in recent_high_cases %}
+                <tr onclick="window.location='{{ url_for('view_analysis', analysis_id=case.id) }}'"
+                    style="cursor:pointer;">
+                    <td>{{ case.case_id }}</td>
+                    <td>{{ case.sender }}</td>
+                    <td>{{ case.subject }}</td>
+                    <td>{{ case.status }}</td>
+                    <td>{{ case.risk_score }}/100</td>
+                    <td>{{ case.analyst }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

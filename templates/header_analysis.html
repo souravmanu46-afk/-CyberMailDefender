@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Header Analysis{% endblock %}
+
+{% block content %}
+
+<div class="page-title">
+    <h1>🧾 Email Header Analysis</h1>
+    <p>{{ analysis.case_id }} — SPF, DKIM, DMARC and sender identity validation.</p>
+</div>
+
+<div class="row g-4 mb-4">
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon {% if email.spf == 'PASS' %}stat-green{% elif email.spf == 'FAIL' %}stat-red{% else %}stat-orange{% endif %}">
+                <i class="bi bi-shield-check"></i>
+            </div>
+            <div class="stat-text">
+                <h5>SPF</h5>
+                <h2>{{ email.spf }}</h2>
+                <p>Sender Policy Framework</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon {% if email.dkim == 'PASS' %}stat-green{% elif email.dkim == 'FAIL' %}stat-red{% else %}stat-orange{% endif %}">
+                <i class="bi bi-key"></i>
+            </div>
+            <div class="stat-text">
+                <h5>DKIM</h5>
+                <h2>{{ email.dkim }}</h2>
+                <p>DomainKeys Signature</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon {% if email.dmarc == 'PASS' %}stat-green{% elif email.dmarc == 'FAIL' %}stat-red{% else %}stat-orange{% endif %}">
+                <i class="bi bi-envelope-check"></i>
+            </div>
+            <div class="stat-text">
+                <h5>DMARC</h5>
+                <h2>{{ email.dmarc }}</h2>
+                <p>Domain Authentication</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon {% if email.sender_mismatch or email.reply_to_mismatch %}stat-red{% else %}stat-green{% endif %}">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+            <div class="stat-text">
+                <h5>Mismatch</h5>
+                <h2>{% if email.sender_mismatch or email.reply_to_mismatch %}YES{% else %}NO{% endif %}</h2>
+                <p>Sender identity check</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="card table-card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h4 class="fw-bold">{{ analysis.subject }}</h4>
+            <p class="text-muted mb-0">{{ analysis.sender }}</p>
+        </div>
+
+        <a href="{{ url_for('view_analysis', analysis_id=analysis.id) }}" class="btn btn-light border">
+            ⬅ Back to Case
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <div class="col-md-6">
+        <div class="card table-card p-4">
+            <h4 class="fw-bold">📨 Identity Headers</h4>
+
+            <table class="table table-hover mt-3">
+                <tr><th>From</th><td>{{ email.from }}</td></tr>
+                <tr><th>To</th><td>{{ email.to }}</td></tr>
+                <tr><th>Reply-To</th><td>{{ email.reply_to }}</td></tr>
+                <tr><th>Return-Path</th><td>{{ email.return_path }}</td></tr>
+                <tr><th>Message-ID</th><td>{{ email.message_id }}</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card table-card p-4">
+            <h4 class="fw-bold">🌐 Domain Comparison</h4>
+
+            <table class="table table-hover mt-3">
+                <tr><th>From Domain</th><td>{{ email.from_domain }}</td></tr>
+                <tr><th>Return-Path Domain</th><td>{{ email.return_path_domain }}</td></tr>
+                <tr><th>Reply-To Domain</th><td>{{ email.reply_to_domain }}</td></tr>
+
+                <tr>
+                    <th>Sender Mismatch</th>
+                    <td>
+                        {% if email.sender_mismatch %}
+                            <span class="badge bg-danger">YES</span>
+                        {% else %}
+                            <span class="badge bg-success">NO</span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Reply-To Mismatch</th>
+                    <td>
+                        {% if email.reply_to_mismatch %}
+                            <span class="badge bg-danger">YES</span>
+                        {% else %}
+                            <span class="badge bg-success">NO</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<div class="card table-card p-4 mt-4">
+    <h4 class="fw-bold">🔐 Authentication Results</h4>
+
+    <pre class="mt-3 p-3 bg-light rounded border" style="white-space: pre-wrap;">{{ email.authentication_results }}</pre>
+</div>
+
+<div class="card table-card p-4 mt-4">
+    <h4 class="fw-bold">📡 Received Header Chain</h4>
+
+    {% if email.received %}
+        <ul class="list-group mt-3">
+            {% for received in email.received %}
+            <li class="list-group-item">
+                {{ received }}
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="text-muted mt-3">No Received headers found.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

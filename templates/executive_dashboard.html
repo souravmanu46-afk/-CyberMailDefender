@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Executive SOC Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="page-title">
+    <h1>📊 Executive SOC Dashboard</h1>
+    <p>High-level phishing investigation metrics and SOC performance overview.</p>
+</div>
+
+<div class="row g-4 mb-4">
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-blue">
+                <i class="bi bi-folder"></i>
+            </div>
+            <div class="stat-text">
+                <h5>Total Cases</h5>
+                <h2>{{ total_cases }}</h2>
+                <p>All investigations</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-orange">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+            <div class="stat-text">
+                <h5>Open Cases</h5>
+                <h2>{{ open_cases }}</h2>
+                <p>Needs attention</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-green">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div class="stat-text">
+                <h5>Resolved</h5>
+                <h2>{{ resolved_cases }}</h2>
+                <p>Closed cases</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card-modern">
+            <div class="stat-icon stat-red">
+                <i class="bi bi-exclamation-octagon"></i>
+            </div>
+            <div class="stat-text">
+                <h5>High Severity</h5>
+                <h2>{{ high_cases }}</h2>
+                <p>Critical workload</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="row g-4 mb-4">
+
+    <div class="col-md-6">
+        <div class="card table-card p-4">
+            <h4 class="fw-bold">📈 Average Risk Score</h4>
+            <h1 class="mt-3">{{ avg_risk }}/100</h1>
+            <p class="text-muted">Overall risk posture across analyzed phishing cases.</p>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card table-card p-4">
+            <h4 class="fw-bold">🕒 Average Investigation Time</h4>
+            <h1 class="mt-3">2h 18m</h1>
+            <p class="text-muted">Estimated average time from case creation to resolution.</p>
+        </div>
+    </div>
+
+</div>
+
+<div class="row g-4 mb-4">
+
+    <div class="col-md-6">
+        <div class="card table-card p-4">
+            <h4 class="fw-bold">🥧 Case Status Distribution</h4>
+            <canvas id="statusChart"></canvas>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card table-card p-4">
+            <h4 class="fw-bold">🔥 Severity Distribution</h4>
+            <canvas id="severityChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<div class="card table-card p-4">
+    <h4 class="fw-bold">🚨 Latest Critical / High Risk Cases</h4>
+
+    <table class="table table-hover align-middle mt-3">
+        <thead>
+            <tr>
+                <th>Case ID</th>
+                <th>Sender</th>
+                <th>Subject</th>
+                <th>Severity</th>
+                <th>Status</th>
+                <th>Score</th>
+                <th>Analyst</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for analysis in recent_cases %}
+            <tr>
+                <td>{{ analysis.case_id }}</td>
+                <td>{{ analysis.sender }}</td>
+                <td>{{ analysis.subject }}</td>
+
+                <td>
+                    {% if analysis.severity == "High" %}
+                        <span class="badge bg-danger">High</span>
+                    {% elif analysis.severity == "Medium" %}
+                        <span class="badge bg-warning text-dark">Medium</span>
+                    {% else %}
+                        <span class="badge bg-success">Low</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if analysis.status == "Open" %}
+                        <span class="badge bg-primary">Open</span>
+                    {% elif analysis.status == "Resolved" %}
+                        <span class="badge bg-success">Resolved</span>
+                    {% else %}
+                        <span class="badge bg-secondary">{{ analysis.status }}</span>
+                    {% endif %}
+                </td>
+
+                <td>{{ analysis.risk_score }}/100</td>
+                <td>{{ analysis.analyst }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Open', 'Resolved'],
+        datasets: [{
+            data: [{{ open_cases }}, {{ resolved_cases }}]
+        }]
+    }
+});
+
+new Chart(document.getElementById('severityChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['High', 'Other'],
+        datasets: [{
+            data: [{{ high_cases }}, {{ total_cases - high_cases }}]
+        }]
+    }
+});
+</script>
+
+{% endblock %}
